@@ -36,6 +36,7 @@ public class PrintBill : MonoBehaviour
     Scene3_Backend      Scene3_BackendScript;
     PrintBillsManager   PrintBillsManagerScript;
 
+
     [SerializeField] public TMP_Text PrintNumberText;
     [SerializeField] TMP_Text PDFNameText;
     [SerializeField] TMP_Text PagesValueText;
@@ -55,7 +56,7 @@ public class PrintBill : MonoBehaviour
     PrintDetails PrintDetailsObject;
 
     int             TotalPages;
-    float           UnitPrice;
+    double          UnitPrice;
     public int      EffectiveSheets;
     public float    TotalPrice;
 
@@ -166,14 +167,14 @@ public class PrintBill : MonoBehaviour
         if (PrintDetailsObject.SideSelection == SideSelectionEnum.SingleSided)
         {
             UnitPrice = PrintDetailsObject.Color == ColorEnum.BlackAndWhite
-                ? 2.5f
-                : 5.5f;
+                ? PrintBillsManagerScript.PrintPricesScript.BW_SS_int
+                : PrintBillsManagerScript.PrintPricesScript.Color_SS_int;
         }
         else
         {
             UnitPrice = PrintDetailsObject.Color == ColorEnum.BlackAndWhite
-                ? 4.5f
-                : 10.5f;
+                ? PrintBillsManagerScript.PrintPricesScript.BW_DS_int
+                : PrintBillsManagerScript.PrintPricesScript.Color_DS_int;
         }
 
         PriceCalculation.text =

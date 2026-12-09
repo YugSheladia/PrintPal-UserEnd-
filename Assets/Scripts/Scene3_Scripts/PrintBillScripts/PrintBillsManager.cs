@@ -27,12 +27,14 @@ public class PrintBillsManager : MonoBehaviour
 
     [SerializeField] public TMP_Text StationeryName;
 
+    [Header("Print pricing stuff")]
+    [SerializeField] public PrintPrices PrintPricesScript;
 
 
 
     public void UpdateStationeryNameInUI()
     {
-        StationeryName.text = Script1.StationeryName;
+        StationeryName.text = "View " + Script1.StationeryName + "'s";
     }
 
 
@@ -287,15 +289,20 @@ public class PrintBillsManager : MonoBehaviour
 
     public void ClickedPreviousPageButton()
     {
-        Scene3ManagerScript.CreateOrderPage();
+        //Commenting this out for now -
+        //Scene3ManagerScript.CreateOrderPage();
+
+        Scene3_BackendScript.GetStationeries();
 
         DestroyAllBills();
     }
 
-    public void ClickedChangeStationery()
+    public void Clicked_ViewStationery_Pricing()
     {
-        Scene3ManagerScript.EnableInvisiblePanel();
+        Scene3ManagerScript.DisableAllPanels();
 
-        Scene3_BackendScript.GetStationeries();
+        PrintPricesScript.StationeryName.text = Script1.StationeryName;
+
+        Scene3ManagerScript.Enable_PrintPricesPanel();
     }
 }

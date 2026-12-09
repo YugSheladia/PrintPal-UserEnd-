@@ -224,8 +224,10 @@ public class PrintManager : MonoBehaviour
             return;
         }
 
+        //New stuff = 
         Scene3ManagerScript.EnableInvisiblePanel();
-        PrintBillsManagerScript.CreateBills();    
+
+        Scene3_BackendScript.GetStationeries();
     }
     public bool AllPrintsHavePDFsAttached()
     {

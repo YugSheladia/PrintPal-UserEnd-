@@ -281,6 +281,8 @@ public class Scene3_Backend : MonoBehaviour
 
     [SerializeField] UpdateStationery2 UpdateStationery2Script;
 
+    [SerializeField] PrintPrices PrintPricesScript;
+
 
     // Creating an Order Request & Server Response.
     CreateOrderRequest      CurrentOrderRequest;
@@ -1215,7 +1217,7 @@ public class Scene3_Backend : MonoBehaviour
 
 
 
-    //Calculate bill
+
     //Calculate bill
     public void CalculateBill
     (
@@ -1224,9 +1226,11 @@ public class Scene3_Backend : MonoBehaviour
         System.Action<BillResponse> callback
     )
     {
-        StartCoroutine(Coroutine_CalculateBill(
+        StartCoroutine(Coroutine_CalculateBill
+        (
             request,
             pdfPath,
+            Script1.StationeryID,
             callback
         ));
     }
@@ -1235,6 +1239,7 @@ public class Scene3_Backend : MonoBehaviour
     (
         BillRequest request,
         string pdfPath,
+        int stationeryID,
         System.Action<BillResponse> callback
     )
     {
@@ -1271,6 +1276,13 @@ public class Scene3_Backend : MonoBehaviour
             Path.GetFileName(pdfPath),
             "application/pdf"
         );
+
+        //--------------------------------------------------
+        // Stationery
+        // The backend uses this to find the stationery's prices.
+        //--------------------------------------------------
+
+        form.AddField("StationeryID", stationeryID);
 
         //--------------------------------------------------
         // Bill Request
@@ -1483,10 +1495,12 @@ public class Scene3_Backend : MonoBehaviour
             Script1.StationeryID = StationeryID;
             Script1.StationeryName = UpdateStationery2Script.StationeryName;
 
-            Scene3ManagerScript.DisableAllPanels();
-
             PrintBillsManagerScript.UpdateStationeryNameInUI();
-            Scene3ManagerScript.EnablePrintBillsManager();
+
+            Scene3ManagerScript.EnableInvisiblePanel();
+
+            //This retrieve the print prices of the selected stationery.
+            PrintPricesScript.Retrieve_Prices();
         }
         else
         {
@@ -1602,5 +1616,112 @@ public class Scene3_Backend : MonoBehaviour
         }
 
         OnComplete?.Invoke(Response.Printers);
+    }
+
+
+
+
+
+
+
+
+
+
+    //====================================
+    //Getting the stationery's prices =
+    //====================================
+
+    //These are the four prices of a stationery, in rupees per printed sheet.
+    //The field names must match the names the backend sends, so don't rename them.
+    [System.Serializable]
+    public class PricingValues
+    {
+        public double PriceSingleSidedColor;
+        public double PriceDoubleSidedColor;
+        public double PriceSingleSidedBW;
+        public double PriceDoubleSidedBW;
+    }
+
+    //This is the backend's reply to GET /stationery/pricing/:StationeryID.
+    //Message is only filled when something goes wrong (for example "Stationery not found.").
+    [System.Serializable]
+    public class PricingResponse
+    {
+        public bool Success;
+        public string Message;
+
+        public int StationeryID;
+        public string StationeryName;
+
+        public PricingValues Pricing;
+    }
+
+
+    //This function can be called from PrintPrices.cs. It starts the coroutine which gets the prices from the backend.
+    //OnComplete (optional) is called with true and the prices if they were received, or with false and null if not.
+    public void GetPricing
+    (
+        int stationeryID,
+        System.Action<bool, PricingValues> OnComplete = null
+    )
+    {
+        StartCoroutine
+        (
+            Coroutine_GetPricing
+            (
+                stationeryID,
+                OnComplete
+            )
+        );
+    }
+
+
+    //This gets the prices of one stationery from the backend.
+    IEnumerator Coroutine_GetPricing
+    (
+        int stationeryID,
+        System.Action<bool, PricingValues> OnComplete
+    )
+    {
+        using (UnityWebRequest request = UnityWebRequest.Get(
+            "http://localhost:3000/stationery/pricing/" + stationeryID))
+        {
+            yield return request.SendWebRequest();
+
+            //Reading the backend's reply. If it wasn't JSON, response stays null.
+            PricingResponse response = null;
+
+            try
+            {
+                response = JsonUtility.FromJson<PricingResponse>(
+                    request.downloadHandler.text
+                );
+            }
+            catch
+            {
+                //The reply wasn't JSON.
+            }
+
+            if (request.result == UnityWebRequest.Result.Success && response != null && response.Success && response.Pricing != null)
+            {
+                Debug.Log("Prices received.");
+
+                OnComplete?.Invoke(true, response.Pricing);
+            }
+            else
+            {
+                //Using the backend's message if it sent one.
+                string errorMessage = request.error;
+
+                if (response != null && !string.IsNullOrEmpty(response.Message))
+                {
+                    errorMessage = response.Message;
+                }
+
+                Debug.LogError("Getting prices failed: " + errorMessage);
+
+                OnComplete?.Invoke(false, null);
+            }
+        }
     }
 }

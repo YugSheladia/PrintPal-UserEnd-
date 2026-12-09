@@ -1,8 +1,6 @@
-//Script0
-
+//namespaces =
 using System.Collections.Generic;
-using Unity.VisualScripting;
-using UnityEngine;
+
 
 public static class Script1
 {

@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
+
+
 
 public class UpdateStationery2 : MonoBehaviour
 {
@@ -51,6 +52,8 @@ public class UpdateStationery2 : MonoBehaviour
     public void ClickedPreviousPage()
     {
         Scene3ManagerScript.DisableAllPanels();
-        Scene3ManagerScript.EnablePrintBillsManager();
+        //Scene3ManagerScript.EnablePrintBillsManager();
+
+        Scene3ManagerScript.EnablePrintManager();
     }
 }

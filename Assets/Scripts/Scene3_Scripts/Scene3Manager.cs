@@ -31,6 +31,8 @@ public class Scene3Manager : MonoBehaviour
 
     [SerializeField] GameObject UpdateStationery2Panel;
 
+    [SerializeField] GameObject PrintPricePanel;
+ 
 
     [SerializeField] public GameObject MessagePanel;
     [SerializeField] public TMP_Text MessageText;
@@ -77,6 +79,7 @@ public class Scene3Manager : MonoBehaviour
         DisableOrderStatusManager();
         DisableOrdersPanel();
         DisableStationeryPreferencePanel();
+        Disable_PrintPricesPanel();
     }
 
 
@@ -140,6 +143,15 @@ public class Scene3Manager : MonoBehaviour
     {
         OrdersPanel.SetActive(false);
     }
+    public void Enable_PrintPricesPanel()
+    {
+        PrintPricePanel.SetActive(true);
+    }
+    public void Disable_PrintPricesPanel()
+    {
+        PrintPricePanel.SetActive(false);
+    }
+
 
 
     public void EnableStationeryPreferencePanel()
@@ -154,24 +166,6 @@ public class Scene3Manager : MonoBehaviour
 
 
 
-
-    /*
-    public void EnableMessagePanel()
-    {
-        MessagePanel.SetActive(true);
-        StartCoroutine(CoroutineEnableMessagePanel());
-    }
-    public void DisableMessagePanel()
-    {
-        MessagePanel.SetActive(false);
-    }
-    IEnumerator CoroutineEnableMessagePanel()
-    {
-        yield return new WaitForSeconds(5);
-
-        DisableMessagePanel();
-    }
-    */
 
 
 
