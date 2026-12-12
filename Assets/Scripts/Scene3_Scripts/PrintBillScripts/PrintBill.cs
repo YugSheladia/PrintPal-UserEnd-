@@ -143,7 +143,7 @@ public class PrintBill : MonoBehaviour
     }
     public void SetBillDetailsInUI()
     {
-        PrintDetailsObject.PrintOrderDetails();
+        //PrintDetailsObject.PrintOrderDetails();
 
         PrintNumberText.text = (PrintDetailsObject.PrintNumber + 1).ToString();
 

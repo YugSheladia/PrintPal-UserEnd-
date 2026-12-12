@@ -279,7 +279,7 @@ public class PrintBillsManager : MonoBehaviour
 
     public void ConfirmOrder()
     {
-        Debug.Log("Order Confirmed.");
+        //Debug.Log("Order Confirmed.");
 
         PrintManagerScript.ClearPrints();
 

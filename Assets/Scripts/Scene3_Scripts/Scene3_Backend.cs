@@ -18,11 +18,11 @@ using UnityEngine.Networking;
 [System.Serializable]
 public class CreateOrderRequest
 {
-    public int      UserID;
-    public int      StationeryID;
-    public float    FinalAmount;
-    
-    public List <int> PrintIDs;
+    public int UserID;
+    public int StationeryID;
+    public float FinalAmount;
+
+    public List<int> PrintIDs;
 }
 
 [System.Serializable]
@@ -57,8 +57,6 @@ public class CurrentOrderResponse
     public int OrderID;
     public int OTP;
 
-    public int ApproximateTimeLeft;
-
     //public PrintSummary[] Prints;
 
     public string Message;
@@ -83,8 +81,6 @@ public class OrderSummary
 
     public int OrderOTP;
 
-    public int ApproximateTimeLeft;
-
     public float FinalAmount;
 
     public int Status;
@@ -94,6 +90,8 @@ public class OrderSummary
     public string CreatedAt;
     public string CompletedAt;
     public string CollectedAt;
+
+    public int RemainingTime;
 
     public string ArchivedByUserAt;
 
@@ -274,9 +272,9 @@ public class GetStationeryPrintersResponse
 //==================================================
 public class Scene3_Backend : MonoBehaviour
 {
-    [SerializeField] Scene3Manager      Scene3ManagerScript;
-    [SerializeField] PrintManager       PrintManagerScript;
-    [SerializeField] PrintBillsManager  PrintBillsManagerScript;
+    [SerializeField] Scene3Manager Scene3ManagerScript;
+    [SerializeField] PrintManager PrintManagerScript;
+    [SerializeField] PrintBillsManager PrintBillsManagerScript;
     [SerializeField] OrderStatusManager OrderStatusManagerScript;
 
     [SerializeField] UpdateStationery2 UpdateStationery2Script;
@@ -285,15 +283,15 @@ public class Scene3_Backend : MonoBehaviour
 
 
     // Creating an Order Request & Server Response.
-    CreateOrderRequest      CurrentOrderRequest;
-    CurrentOrderResponse    CurrentOrderResponse;
+    CreateOrderRequest CurrentOrderRequest;
+    CurrentOrderResponse CurrentOrderResponse;
 
 
     // Wrapper objects.
-    public OrderSummaryWrapper          ConfirmedOrders         = new();
-    public PrintSummaryWrapper          ConfirmedPrints         = new();
-    public PrintSettingsSummaryWrapper  ConfirmedPrintSettings  = new();
-    public PrintBillsSummaryWrapper     ConfirmedPrintBills     = new();
+    public OrderSummaryWrapper ConfirmedOrders = new();
+    public PrintSummaryWrapper ConfirmedPrints = new();
+    public PrintSettingsSummaryWrapper ConfirmedPrintSettings = new();
+    public PrintBillsSummaryWrapper ConfirmedPrintBills = new();
 
 
 
@@ -313,11 +311,11 @@ public class Scene3_Backend : MonoBehaviour
 
         CurrentOrderRequest = new CreateOrderRequest();
 
-        CurrentOrderRequest.UserID          = Script1.UserID;
-        CurrentOrderRequest.StationeryID    = Script1.StationeryID;
-        CurrentOrderRequest.FinalAmount     = PrintBillsManagerScript.FinalBillAmount;
+        CurrentOrderRequest.UserID = Script1.UserID;
+        CurrentOrderRequest.StationeryID = Script1.StationeryID;
+        CurrentOrderRequest.FinalAmount = PrintBillsManagerScript.FinalBillAmount;
 
-        CurrentOrderRequest.PrintIDs        = new List<int>();
+        CurrentOrderRequest.PrintIDs = new List<int>();
 
 
         yield return ValidateAllPDFs();
@@ -349,7 +347,7 @@ public class Scene3_Backend : MonoBehaviour
 
             yield break;
         }
-        
+
         yield return SubmitOrder();
 
         if (!OperationSucceeded)
@@ -364,7 +362,7 @@ public class Scene3_Backend : MonoBehaviour
             yield break;
         }
 
-        Debug.Log("Done");
+        //Debug.Log("Done");
 
         PrintBillsManagerScript.ConfirmOrder();
     }
@@ -434,46 +432,35 @@ public class Scene3_Backend : MonoBehaviour
 
     IEnumerator UploadAllPrints()
     {
-        Debug.Log("1");
         foreach (PrintDetails print in PrintManagerScript.PrintDetailsList)
         {
-            Debug.Log("2");
             if (!File.Exists(print.PDFFilePath))
             {
-                Debug.Log("3");
                 Debug.LogError("File not found:\n" + print.PDFFilePath);
 
-                Debug.Log("4");
                 OperationSucceeded = false;
 
-                Debug.Log("5");
                 Scene3ManagerScript.MessageText.text = "PDF could not be found";
 
-                Debug.Log("6");
                 Scene3ManagerScript.EnableMessagePanel();
 
-                Debug.Log("7");
                 Scene3ManagerScript.DisableAllPanels();
 
-                Debug.Log("8");
                 Scene3ManagerScript.EnablePrintBillsManager();
 
-                Debug.Log("9");
                 yield break;
             }
 
-            Debug.Log("10");
             byte[] pdfBytes = File.ReadAllBytes(print.PDFFilePath);
 
-            Debug.Log("11");
             WWWForm form = new WWWForm();
 
             //--------------------------------------------------
             // PDF
             //--------------------------------------------------
 
-            Debug.Log("12");
-            form.AddBinaryData(
+            form.AddBinaryData
+            (
                 "PDF",
                 pdfBytes,
                 Path.GetFileName(print.PDFFilePath),
@@ -484,7 +471,6 @@ public class Scene3_Backend : MonoBehaviour
             // Print information
             //--------------------------------------------------
 
-            Debug.Log("13");
             form.AddField("PrintNumber", print.PrintNumber);
 
             form.AddField("PDFName", Path.GetFileName(print.PDFFilePath));
@@ -502,70 +488,61 @@ public class Scene3_Backend : MonoBehaviour
 
             form.AddField("EffectiveSheets", print.EffectiveSheets);
 
-            Debug.Log("14");
+
             //Looks weird, but this is just to avoid issues the bill amount being a float value. 
             form.AddField("BillAmount", print.BillAmount.ToString(CultureInfo.InvariantCulture));
 
-            Debug.Log("15");
+
             using (UnityWebRequest request = UnityWebRequest.Post(
                                                                     "http://localhost:3000/upload-print", form)
                                                                  )
             {
-                Debug.Log("16");
                 yield return request.SendWebRequest();
 
-                Debug.Log("17");
                 if (request.result != UnityWebRequest.Result.Success)
                 {
-                    Debug.Log("18");
                     Debug.LogError(request.error);
 
                     if (!string.IsNullOrEmpty(request.downloadHandler.text))
                     {
-                        Debug.Log("19");
                         Debug.LogError(request.downloadHandler.text);
 
                         Scene3ManagerScript.MessageText.text = "An error occured, try restarting the app.";
                         Scene3ManagerScript.EnableMessagePanel();
 
-                        Debug.Log("29");
                         Scene3ManagerScript.DisableAllPanels();
                         Scene3ManagerScript.EnablePrintBillsManager();
                     }
 
-                    Debug.Log("20");
+
                     OperationSucceeded = false;
 
-                    Debug.Log("21");
+
                     Scene3ManagerScript.MessageText.text = "An error occured, try restarting the app.";
 
-                    Debug.Log("22");
                     Scene3ManagerScript.EnableMessagePanel();
 
-                    Debug.Log("23");
                     Scene3ManagerScript.DisableAllPanels();
 
-                    Debug.Log("24");
                     Scene3ManagerScript.EnablePrintBillsManager();
 
-                    Debug.Log("25");
                     yield break;
                 }
 
-                Debug.Log("26");
+
                 UploadResponse response = JsonUtility.FromJson<UploadResponse>(request.downloadHandler.text);
 
                 if (!response.Success)
                 {
-                    Debug.Log("27");
+
                     Debug.LogError(response.Message);
                     OperationSucceeded = false;
 
-                    Debug.Log("28");
+
                     Scene3ManagerScript.MessageText.text = "An error occured, try restarting the app.";
                     Scene3ManagerScript.EnableMessagePanel();
 
-                    Debug.Log("29");
+
                     Scene3ManagerScript.DisableAllPanels();
                     Scene3ManagerScript.EnablePrintBillsManager();
 
@@ -575,31 +552,31 @@ public class Scene3_Backend : MonoBehaviour
                 //--------------------------------------------------
                 // Save PrintID for CreateOrder()
                 //--------------------------------------------------
-                Debug.Log("31");
+
                 CurrentOrderRequest.PrintIDs.Add(response.PrintID);
 
                 //--------------------------------------------------
                 // Optional: update local data
                 //--------------------------------------------------
-                Debug.Log("32");
-                print.PrintID   = response.PrintID;     //Added by me.
-                print.Pages     = response.TotalPages;
-                print.FileSize  = response.FileSize;
-                print.PDFName   = response.PDFName;
 
-                Debug.Log("33");
+                print.PrintID = response.PrintID;     //Added by me.
+                print.Pages = response.TotalPages;
+                print.FileSize = response.FileSize;
+                print.PDFName = response.PDFName;
+
+
                 Debug.Log($"Uploaded Print #{print.PrintNumber} (ID = {response.PrintID})");
             }
         }
-        Debug.Log("34");
-        Debug.Log("All prints uploaded successfully.");
+
+        //Debug.Log("All prints uploaded successfully.");
     }
 
     IEnumerator SubmitOrder()
     {
         string json = JsonUtility.ToJson(CurrentOrderRequest);
 
-        Debug.Log(json);
+        //Debug.Log(json);
 
         byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
 
@@ -608,7 +585,7 @@ public class Scene3_Backend : MonoBehaviour
                                                         "POST"
                                                      );
 
-        request.uploadHandler   = new UploadHandlerRaw(raw);
+        request.uploadHandler = new UploadHandlerRaw(raw);
         request.downloadHandler = new DownloadHandlerBuffer();
 
         request.SetRequestHeader(
@@ -653,8 +630,7 @@ public class Scene3_Backend : MonoBehaviour
         Debug.Log(
                     "Order Created \n" +
                     "\nOrder ID = " + CurrentOrderResponse.OrderID +
-                    "\nOTP = " + CurrentOrderResponse.OTP +
-                    "\nApproximate Time = " + CurrentOrderResponse.ApproximateTimeLeft
+                    "\nOTP = " + CurrentOrderResponse.OTP
                  );
     }
 
@@ -666,18 +642,69 @@ public class Scene3_Backend : MonoBehaviour
 
 
 
+
+    //==============================================================
+    //Only ONE order download may run at a time.
+    //Every download clears and refills ConfirmedOrders / ConfirmedPrints / etc., so two downloads running together
+    //( e.g. the 5 second Home Page refresh + the user clicking Active Orders ) would wipe each other's lists
+    //and could throw "Collection was modified" inside the foreach loops.
+    //==============================================================
+    bool OrdersDownloading = false;
+
+    //Wraps an OnComplete so that the "download running" flag is released right before the caller's OnComplete runs.
+    System.Action<bool> ReleaseWhenDone(System.Action<bool> OnComplete)
+    {
+        return Success =>
+        {
+            OrdersDownloading = false;
+
+            OnComplete?.Invoke(Success);
+        };
+    }
+
+    //JsonUtility.FromJson, but a bad / non-JSON reply gives null instead of throwing ( which would leave OrdersDownloading stuck on true ).
+    T ParseJson<T>(string Text) where T : class
+    {
+        try
+        {
+            return JsonUtility.FromJson<T>(Text);
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError("Could not read server reply: " + e.Message);
+
+            return null;
+        }
+    }
+
+
     //==============================================================
     //Order Downloading stuff -
+    //
+    //Every function which downloads orders can now be given an OnComplete callback:
+    //    OnComplete( true )  = everything was downloaded and the order panels were created.
+    //    OnComplete( false ) = something went wrong ( the error message has already been shown ).
+    //It is called once, after everything has finished ( including the creation of the order panels ).
+    //OnComplete is optional, so calls which don't pass one keep working exactly as before.
     //==============================================================
 
     // Download all User Orders.
-    public void GetOrdersForCurrentUser()
+    public void GetOrdersForCurrentUser(System.Action<bool> OnComplete = null)
     {
-        StartCoroutine(GetOrders());
+        StartCoroutine(GetOrders(OnComplete));
     }
-    IEnumerator GetOrders()
+    IEnumerator GetOrders(System.Action<bool> OnComplete)
     {
-        Debug.Log("Downloading Orders...");
+        //Wait for any other order download to finish, then take over.
+        while (OrdersDownloading)
+        {
+            yield return null;
+        }
+
+        OrdersDownloading = true;
+        OnComplete = ReleaseWhenDone(OnComplete);
+
+        //Debug.Log("Downloading Orders...");
 
         // Clear previously downloaded data.
         ConfirmedOrders.Orders.Clear();
@@ -700,12 +727,13 @@ public class Scene3_Backend : MonoBehaviour
             Scene3ManagerScript.MessageText.text = "An error occured, try restarting the app.";
             Scene3ManagerScript.EnableMessagePanel();
 
+            OnComplete?.Invoke(false);
             yield break;
         }
 
-        Debug.Log(request.downloadHandler.text);
+        //Debug.Log(request.downloadHandler.text);
 
-        OrderSummaryWrapper Response = JsonUtility.FromJson<OrderSummaryWrapper>
+        OrderSummaryWrapper Response = ParseJson<OrderSummaryWrapper>
                                                    (
                                                         request.downloadHandler.text
                                                    );
@@ -717,10 +745,14 @@ public class Scene3_Backend : MonoBehaviour
             Scene3ManagerScript.MessageText.text = "Failed to download orders, try restarting the app.";
             Scene3ManagerScript.EnableMessagePanel();
 
+            OnComplete?.Invoke(false);
             yield break;
         }
 
-        ConfirmedOrders.Orders.AddRange(Response.Orders);
+        if (Response.Orders != null)
+        {
+            ConfirmedOrders.Orders.AddRange(Response.Orders);
+        }
 
         Debug.Log
         (
@@ -729,16 +761,28 @@ public class Scene3_Backend : MonoBehaviour
             + " Orders."
         );
 
-        yield return StartCoroutine(GetPrints());
+        //The last step of this chain ( GetPrintBills() ) is the one which calls OnComplete.
+        yield return StartCoroutine(GetPrints(OnComplete));
 
-        Debug.Log("Finished downloading Orders.");
+        //Debug.Log("Finished downloading Orders.");
     }
-    public void GetRecentOrders()
+
+    //Download Pending + Printed Orders.
+    public void GetRecentOrders(System.Action<bool> OnComplete = null)
     {
-        StartCoroutine(GetRecentOrdersFromServer());
+        StartCoroutine(GetRecentOrdersFromServer(OnComplete));
     }
-    IEnumerator GetRecentOrdersFromServer()
+    IEnumerator GetRecentOrdersFromServer(System.Action<bool> OnComplete)
     {
+        //Wait for any other order download to finish, then take over.
+        while (OrdersDownloading)
+        {
+            yield return null;
+        }
+
+        OrdersDownloading = true;
+        OnComplete = ReleaseWhenDone(OnComplete);
+
         ConfirmedOrders.Orders.Clear();
         ConfirmedPrints.Prints.Clear();
         ConfirmedPrintSettings.PrintSettings.Clear();
@@ -761,12 +805,13 @@ public class Scene3_Backend : MonoBehaviour
             Scene3ManagerScript.DisableAllPanels();
             Scene3ManagerScript.EnableHomePage();
 
+            OnComplete?.Invoke(false);
             yield break;
         }
 
         Debug.Log(request.downloadHandler.text);
 
-        OrderSummaryWrapper Response = JsonUtility.FromJson<OrderSummaryWrapper>
+        OrderSummaryWrapper Response = ParseJson<OrderSummaryWrapper>
                                                    (
                                                         request.downloadHandler.text
                                                    );
@@ -781,10 +826,14 @@ public class Scene3_Backend : MonoBehaviour
             Scene3ManagerScript.DisableAllPanels();
             Scene3ManagerScript.EnableHomePage();
 
+            OnComplete?.Invoke(false);
             yield break;
         }
 
-        ConfirmedOrders.Orders.AddRange(Response.Orders);
+        if (Response.Orders != null)
+        {
+            ConfirmedOrders.Orders.AddRange(Response.Orders);
+        }
 
         Debug.Log
         (
@@ -793,16 +842,27 @@ public class Scene3_Backend : MonoBehaviour
             + " Orders."
         );
 
-        yield return StartCoroutine(GetPrints());
+        yield return StartCoroutine(GetPrints(OnComplete));
 
         Debug.Log("Finished downloading recent Orders.");
     }
-    public void GetCollectedOrders()
+
+    //Download Collected Orders.
+    public void GetCollectedOrders(System.Action<bool> OnComplete = null)
     {
-        StartCoroutine(GetCollectedOrdersFromServer());
+        StartCoroutine(GetCollectedOrdersFromServer(OnComplete));
     }
-    IEnumerator GetCollectedOrdersFromServer()
+    IEnumerator GetCollectedOrdersFromServer(System.Action<bool> OnComplete)
     {
+        //Wait for any other order download to finish, then take over.
+        while (OrdersDownloading)
+        {
+            yield return null;
+        }
+
+        OrdersDownloading = true;
+        OnComplete = ReleaseWhenDone(OnComplete);
+
         ConfirmedOrders.Orders.Clear();
         ConfirmedPrints.Prints.Clear();
         ConfirmedPrintSettings.PrintSettings.Clear();
@@ -825,12 +885,13 @@ public class Scene3_Backend : MonoBehaviour
             Scene3ManagerScript.DisableAllPanels();
             Scene3ManagerScript.EnableHomePage();
 
+            OnComplete?.Invoke(false);
             yield break;
         }
 
         Debug.Log(request.downloadHandler.text);
 
-        OrderSummaryWrapper Response = JsonUtility.FromJson<OrderSummaryWrapper>
+        OrderSummaryWrapper Response = ParseJson<OrderSummaryWrapper>
                                                    (
                                                         request.downloadHandler.text
                                                    );
@@ -845,10 +906,14 @@ public class Scene3_Backend : MonoBehaviour
             Scene3ManagerScript.DisableAllPanels();
             Scene3ManagerScript.EnableHomePage();
 
+            OnComplete?.Invoke(false);
             yield break;
         }
 
-        ConfirmedOrders.Orders.AddRange(Response.Orders);
+        if (Response.Orders != null)
+        {
+            ConfirmedOrders.Orders.AddRange(Response.Orders);
+        }
 
         Debug.Log
         (
@@ -857,7 +922,7 @@ public class Scene3_Backend : MonoBehaviour
             + " Orders."
         );
 
-        yield return StartCoroutine(GetPrints());
+        yield return StartCoroutine(GetPrints(OnComplete));
 
         Debug.Log("Finished downloading Collected Orders.");
     }
@@ -866,10 +931,22 @@ public class Scene3_Backend : MonoBehaviour
 
 
 
+
+
+
+
+
     //Used by above functions.
-    IEnumerator GetPrints()
+    //GetOrders() -> GetPrints() -> GetPrintSettings() -> GetPrintBills() -> BuildPrintDetails()
+    //
+    //OnComplete is passed along the chain. Every step remembers if any of ITS requests failed ( AllSucceeded ),
+    //and the last step ( GetPrintBills() ) calls OnComplete once, with true only if no request in the whole chain failed.
+    //( As before, a failed request doesn't stop the chain - the orders which could be built are still shown. )
+    IEnumerator GetPrints(System.Action<bool> OnComplete)
     {
-        Debug.Log("Downloading Prints...");
+        //Debug.Log("Downloading Prints...");
+
+        bool AllSucceeded = true;
 
         foreach (OrderSummary Order in ConfirmedOrders.Orders)
         {
@@ -888,12 +965,14 @@ public class Scene3_Backend : MonoBehaviour
                 Scene3ManagerScript.MessageText.text = "An error occured, try restarting the app.";
                 Scene3ManagerScript.EnableMessagePanel();
 
+                AllSucceeded = false;
+
                 continue;
             }
 
-            Debug.Log(request.downloadHandler.text);
+            //Debug.Log(request.downloadHandler.text);
 
-            PrintSummaryWrapper Response = JsonUtility.FromJson<PrintSummaryWrapper>
+            PrintSummaryWrapper Response = ParseJson<PrintSummaryWrapper>
                                                        (
                                                             request.downloadHandler.text
                                                        );
@@ -902,6 +981,8 @@ public class Scene3_Backend : MonoBehaviour
             {
                 Scene3ManagerScript.MessageText.text = "An error occured, try restarting the app.";
                 Scene3ManagerScript.EnableMessagePanel();
+
+                AllSucceeded = false;
 
                 continue;
             }
@@ -919,13 +1000,21 @@ public class Scene3_Backend : MonoBehaviour
             + " Prints."
         );
 
-        yield return StartCoroutine(GetPrintSettings());
+        yield return StartCoroutine
+        (
+            GetPrintSettings
+            (
+                StepSucceeded => OnComplete?.Invoke(AllSucceeded && StepSucceeded)
+            )
+        );
 
-        Debug.Log("Finished downloading Prints.");
+        //Debug.Log("Finished downloading Prints.");
     }
-    IEnumerator GetPrintSettings()
+    IEnumerator GetPrintSettings(System.Action<bool> OnComplete)
     {
-        Debug.Log("Downloading Print Settings...");
+        //Debug.Log("Downloading Print Settings...");
+
+        bool AllSucceeded = true;
 
         foreach (PrintSummary Print in ConfirmedPrints.Prints)
         {
@@ -944,12 +1033,14 @@ public class Scene3_Backend : MonoBehaviour
                 Scene3ManagerScript.MessageText.text = "An error occured, try restarting the app.";
                 Scene3ManagerScript.EnableMessagePanel();
 
+                AllSucceeded = false;
+
                 continue;
             }
 
-            Debug.Log(request.downloadHandler.text);
+            //Debug.Log(request.downloadHandler.text);
 
-            PrintSettingsSummaryWrapper Response = JsonUtility.FromJson<PrintSettingsSummaryWrapper>
+            PrintSettingsSummaryWrapper Response = ParseJson<PrintSettingsSummaryWrapper>
                                                                (
                                                                     request.downloadHandler.text
                                                                );
@@ -958,6 +1049,8 @@ public class Scene3_Backend : MonoBehaviour
             {
                 Scene3ManagerScript.MessageText.text = "An error occured, try restarting the app.";
                 Scene3ManagerScript.EnableMessagePanel();
+
+                AllSucceeded = false;
 
                 continue;
             }
@@ -975,11 +1068,19 @@ public class Scene3_Backend : MonoBehaviour
             + " Print Settings."
         );
 
-        yield return StartCoroutine(GetPrintBills());
+        yield return StartCoroutine
+        (
+            GetPrintBills
+            (
+                StepSucceeded => OnComplete?.Invoke(AllSucceeded && StepSucceeded)
+            )
+        );
     }
-    IEnumerator GetPrintBills()
+    IEnumerator GetPrintBills(System.Action<bool> OnComplete)
     {
-        Debug.Log("Downloading Print Bills...");
+        //Debug.Log("Downloading Print Bills...");
+
+        bool AllSucceeded = true;
 
         foreach (PrintSummary Print in ConfirmedPrints.Prints)
         {
@@ -997,12 +1098,14 @@ public class Scene3_Backend : MonoBehaviour
                 Scene3ManagerScript.MessageText.text = "An error occured, try restarting the app.";
                 Scene3ManagerScript.EnableMessagePanel();
 
+                AllSucceeded = false;
+
                 continue;
             }
 
-            Debug.Log(request.downloadHandler.text);
+            //Debug.Log(request.downloadHandler.text);
 
-            PrintBillsSummaryWrapper Response = JsonUtility.FromJson<PrintBillsSummaryWrapper>
+            PrintBillsSummaryWrapper Response = ParseJson<PrintBillsSummaryWrapper>
                                                             (
                                                                 request.downloadHandler.text
                                                             );
@@ -1011,6 +1114,8 @@ public class Scene3_Backend : MonoBehaviour
             {
                 Scene3ManagerScript.MessageText.text = "An error occured, try restarting the app.";
                 Scene3ManagerScript.EnableMessagePanel();
+
+                AllSucceeded = false;
 
                 continue;
             }
@@ -1028,9 +1133,21 @@ public class Scene3_Backend : MonoBehaviour
             + " Print Bills."
         );
 
-        BuildPrintDetails();
+        try
+        {
+            BuildPrintDetails();
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError("Could not build PrintDetails: " + e);
 
-        Debug.Log("Finished downloading everything.");
+            AllSucceeded = false;
+        }
+
+        //Debug.Log("Finished downloading everything.");
+
+        //The whole chain has finished and the order panels exist now.
+        OnComplete?.Invoke(AllSucceeded);
     }
 
     //Converting all orders recieved from server into PrintDetails type, for easy creation of OrderPanels.
@@ -1112,25 +1229,17 @@ public class Scene3_Backend : MonoBehaviour
 
                 Order.Prints.Add(Details);
 
-                Details.PrintOrderDetails();
+                //Details.PrintOrderDetails();
             }
         }
 
-        Debug.Log("Successfully built PrintDetails for every order.");
-
-        OrderStatusManagerScript.CreateOrderStatusPanels();
-
-        Scene3ManagerScript.OrdersPage();
+        //Debug.Log("Successfully built PrintDetails for every order.");
+        //OrderStatusManagerScript.CreateOrderStatusPanels();
+        //Scene3ManagerScript.OrdersPage();
     }
 
 
 
-
-
-
-
-
-    
 
 
 
@@ -1194,7 +1303,7 @@ public class Scene3_Backend : MonoBehaviour
 
             if (response.Success)
             {
-                Debug.Log("Stationery Name: " + response.StationeryName);
+                //Debug.Log("Stationery Name: " + response.StationeryName);
 
                 OrderStatusScript.StationeryNameText.text = response.StationeryName;
             }
@@ -1381,7 +1490,7 @@ public class Scene3_Backend : MonoBehaviour
             yield break;
         }
 
-        Debug.Log(request.downloadHandler.text);
+        //Debug.Log(request.downloadHandler.text);
 
         StationeryResponse =
             JsonUtility.FromJson<GetStationeriesResponse>(
@@ -1445,8 +1554,8 @@ public class Scene3_Backend : MonoBehaviour
     UpdateStationeryPreferenceRequest Request = new UpdateStationeryPreferenceRequest();
     public IEnumerator UpdateStationeryPreference(int StationeryID)
     {
-        Debug.Log("Chosen StationeryID = " + StationeryID);
-        Debug.Log("User ID = " + Script1.UserID);
+        //Debug.Log("Chosen StationeryID = " + StationeryID);
+        //Debug.Log("User ID = " + Script1.UserID);
 
         Request.StationeryPreference = StationeryID;
         Request.UserID = Script1.UserID;
@@ -1704,7 +1813,7 @@ public class Scene3_Backend : MonoBehaviour
 
             if (request.result == UnityWebRequest.Result.Success && response != null && response.Success && response.Pricing != null)
             {
-                Debug.Log("Prices received.");
+                //Debug.Log("Prices received.");
 
                 OnComplete?.Invoke(true, response.Pricing);
             }
@@ -1723,5 +1832,119 @@ public class Scene3_Backend : MonoBehaviour
                 OnComplete?.Invoke(false, null);
             }
         }
+    }
+
+
+
+
+
+
+
+
+
+
+
+    //New stuff =
+    // Home page refreshing stuff
+
+    private Coroutine HomePageRefreshCoroutine;
+
+    private bool IsRefreshingHomePage = false;
+
+    public void StartHomePageRefreshing()
+    {
+        if (HomePageRefreshCoroutine != null) return;
+
+        HomePageRefreshCoroutine = StartCoroutine(Coroutine_HomePageRefreshing());
+    }
+
+    public void StopHomePageRefreshing()
+    {
+        if (HomePageRefreshCoroutine == null) return;
+
+        StopCoroutine(HomePageRefreshCoroutine);
+
+        HomePageRefreshCoroutine = null;
+    }
+
+    IEnumerator Coroutine_HomePageRefreshing()
+    {
+        while (true)
+        {
+            // Don't start another refresh while one is already running.
+            if (!IsRefreshingHomePage)
+            {
+                IsRefreshingHomePage = true;
+
+                Get_OrderInfo();
+
+                // Wait until Update_OrderInfo() finishes.
+                while (IsRefreshingHomePage)
+                {
+                    yield return null;
+                }
+            }
+
+            yield return new WaitForSeconds(5f);
+        }
+    }
+
+    private void Get_OrderInfo()
+    {
+        StartCoroutine(Coroutine_Get_OrderInfo());
+    }
+
+    private IEnumerator Coroutine_Get_OrderInfo()
+    {
+        //Another download is already running ( e.g. the user just opened Active Orders ). Skip this refresh, the next one will catch up.
+        if (OrdersDownloading)
+        {
+            IsRefreshingHomePage = false;
+
+            yield break;
+        }
+
+        IsRefreshingHomePage = true;
+
+        bool Success = false;
+        yield return StartCoroutine
+        (
+            GetOrders
+            (
+                Result => Success = Result
+            )
+        );
+
+        if (!Success)
+        {
+            RefreshFailed();
+
+            IsRefreshingHomePage = false;
+
+            yield break;
+        }
+
+        //Notification generation function.
+
+
+        //The user is already looking at the page, so only the panels are brought up to date.
+        //( OrdersPage() is NOT called here anymore, it disables and re-enables every panel, which made the screen flicker every refresh. )
+        if (Scene3ManagerScript.Is_ActiveOrdersPage_Active())
+        {
+            OrderStatusManagerScript.Create_ActiveOrdersStatus_Panels();
+        }
+        else if (Scene3ManagerScript.Is_OrderHistoryPage_Active())
+        {
+            OrderStatusManagerScript.Create_OrderHistoryStatus_Panels();
+        }
+
+        IsRefreshingHomePage = false;
+    }
+
+    private void RefreshFailed()
+    {
+        //Only tells the user. It must not call DisableAllPanels(), that would blank whatever page the user is on because of one failed background refresh.
+        Scene3ManagerScript.MessageText.text = "Something went wrong, try again later.";
+        Scene3ManagerScript.EnableMessagePanel();
     }
 }

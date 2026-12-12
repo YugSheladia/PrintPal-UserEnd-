@@ -13,9 +13,9 @@ public class ConfirmedOrder
 
     public List<PrintDetails> Prints = new List<PrintDetails>();
 
-    public int ApproximateTimeLeft;
-
     public string CreatedAt;
 
     public bool ReachedServer = false;
+
+    public bool RemainingTimeLeft;
 }

@@ -83,8 +83,8 @@ public class Print : MonoBehaviour
                     return;
                 }
 
-                Debug.Log("Selected PDF:");
-                Debug.Log(path);
+                //Debug.Log("Selected PDF:");
+                //Debug.Log(path);
 
                 PrintDetailsObject.PDFFilePath = path;
                 PrintDetailsObject.PDFName = Path.GetFileName(path);

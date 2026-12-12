@@ -1,7 +1,6 @@
 using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
-using System.Runtime.InteropServices.WindowsRuntime;
 
 public class LoginInfo
 {
@@ -39,7 +38,7 @@ public class Login : MonoBehaviour
 
         if(CheckLoginInfo())
         {
-            Debug.Log("Appropriately filled all fields.");
+            //Debug.Log("Appropriately filled all fields.");
 
             Scene2ManagerScript.EnableInvisiblePanel();
 

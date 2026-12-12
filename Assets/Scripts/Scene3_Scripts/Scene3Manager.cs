@@ -25,6 +25,10 @@ public class Scene3Manager : MonoBehaviour
     [Header("OrderStatusManager stuff")]
     [SerializeField] GameObject OrderStatusManagerObject;
 
+    public bool On_ActiveOrdersPage = false;
+    public bool On_OrderHistoryPage = false;
+
+
 
     [SerializeField] GameObject OrdersPanel;
 
@@ -69,8 +73,8 @@ public class Scene3Manager : MonoBehaviour
 
     public void DisableAllPanels()
     {
-        Debug.Log("Called DisableAllPanels");
-        DisableBlank();
+        //Debug.Log("Called DisableAllPanels");
+        //DisableBlank();
         DisableInvisiblePanel();
 
         DisableHomePage();
@@ -197,5 +201,33 @@ public class Scene3Manager : MonoBehaviour
 
         MessagePanel.SetActive(false);
         MessagePanelCoroutine = null;
+    }
+
+
+
+
+
+
+
+    //Returns true if user is on Active Orders section.
+    public bool Is_ActiveOrdersPage_Active()
+    {
+        if(OrderStatusManagerObject && On_ActiveOrdersPage)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    //Returns true if user is on Order History section.
+    public bool Is_OrderHistoryPage_Active()
+    {
+        if (OrderStatusManagerObject && On_OrderHistoryPage)
+        {
+            return true;
+        }
+
+        return false;
     }
 }

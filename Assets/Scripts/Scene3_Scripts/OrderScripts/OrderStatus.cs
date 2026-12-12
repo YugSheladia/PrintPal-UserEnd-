@@ -26,6 +26,8 @@ public class OrderStatus : MonoBehaviour
     [SerializeField] TMP_Text OrderIDText;
     [SerializeField] TMP_Text OrderOTPText;
 
+    [SerializeField] TMP_Text RemainingTime;
+
     [SerializeField] GameObject ArchivedOrderButtonsPanel;
     [SerializeField] GameObject UnarchivedOrderButtonsPanel;
 
@@ -86,6 +88,15 @@ public class OrderStatus : MonoBehaviour
                 StatusBoxText.text = "Pending";
                 StatusTimeStampText.text = "Created at : " + OrderSummaryObject.CreatedAt.ToString();
 
+                if(OrderSummaryObject.RemainingTime == -1)
+                {
+                    RemainingTime.text = "Unqueued.";
+                }
+                else
+                {
+                    RemainingTime.text = OrderSummaryObject.RemainingTime + " mins";
+                }
+
                 StatusIndicator.color = new Color32(246, 59, 57, 200);
                 OrderStatusText.color = new Color32(246, 59, 57, 200);
                 //ViewDetailsObject.color = new Color32(246, 59, 57, 200);
@@ -99,6 +110,8 @@ public class OrderStatus : MonoBehaviour
                 StatusBoxText.text = "Printed";
                 StatusTimeStampText.text = "Printed at : " + OrderSummaryObject.CompletedAt.ToString();
 
+                RemainingTime.text = "";
+
                 StatusIndicator.color = new Color32(245, 207, 73, 230);
                 OrderStatusText.color = new Color32(245, 207, 73, 230);
                 //ViewDetailsObject.color = new Color32(245, 207, 73, 230);
@@ -111,6 +124,8 @@ public class OrderStatus : MonoBehaviour
 
                 StatusBoxText.text = "Collected";
                 StatusTimeStampText.text = "Collected at : " + OrderSummaryObject.CollectedAt.ToString();
+
+                RemainingTime.text = "";
 
                 StatusIndicator.color = new Color32(2, 141, 26, 220);
                 OrderStatusText.color = new Color32(2, 141, 26, 220);

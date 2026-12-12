@@ -324,7 +324,7 @@ public class Scene2_Backend : MonoBehaviour
             yield break;
         }
 
-        Debug.Log("User info received");
+        //Debug.Log("User info received");
 
         Script1.SetUserInfo(ServerResponseObject.User);
 
@@ -427,10 +427,10 @@ public class Scene2_Backend : MonoBehaviour
                 yield break;
             }
 
-            Debug.Log
-            (
-                "Stationery Name: " + response.StationeryName
-            );
+            //Debug.Log
+            //(
+            //    "Stationery Name: " + response.StationeryName
+            //);
 
             Script1.StationeryName = response.StationeryName;
 

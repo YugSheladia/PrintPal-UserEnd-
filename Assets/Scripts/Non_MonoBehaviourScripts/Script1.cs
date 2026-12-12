@@ -18,7 +18,9 @@ public static class Script1
     public static string StationeryName;
 
 
-    public static List<ConfirmedOrder> OrdersConfirmed = new List<ConfirmedOrder>();
+
+    //Commenting this as I dont see any use of it.
+    //public static List<ConfirmedOrder> OrdersConfirmed = new List<ConfirmedOrder>();
 
 
     public static void SetUserInfo(UserInfo UserInfoObject)

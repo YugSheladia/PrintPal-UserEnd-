@@ -61,10 +61,10 @@ public class PrintPrices : MonoBehaviour
                 Color_DS_int    = prices.PriceDoubleSidedColor;
 
 
-                BW_SS.text      = BW_SS_int.ToString();
-                Color_SS.text   = Color_SS_int.ToString();
-                BW_DS.text      = BW_DS_int.ToString();
-                Color_DS.text   = Color_DS_int.ToString();
+                BW_SS.text      = "`" + BW_SS_int.ToString();
+                Color_SS.text   = "`" + Color_SS_int.ToString();
+                BW_DS.text      = "`" + BW_DS_int.ToString();
+                Color_DS.text   = "`" + Color_DS_int.ToString();
 
                 //Note - CreateBills does not use the pricing values stored in PrintPrices script...
                 //It just sends a get request to backend, sending the info about the selected prints,

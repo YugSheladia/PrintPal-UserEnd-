@@ -38,10 +38,10 @@ public class UpdateStationery2 : MonoBehaviour
                                                                     StationeryNameDropDown.value
                                                                 ];
 
-        Debug.Log
-               (
-                    $"Selected: {selected.StationeryName} (ID = {selected.StationeryID})"
-               );
+        //Debug.Log
+        //(
+        //    $"Selected: {selected.StationeryName} (ID = {selected.StationeryID})"
+        //);
 
         StationeryName = selected.StationeryName;
 

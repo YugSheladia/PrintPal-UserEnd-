@@ -51,7 +51,7 @@ public enum ColorEnum
 
 
 
-
+//This class is used to store information about a print.
 public class PrintDetails
 {
     public Print PrintScript;
@@ -163,7 +163,7 @@ public class PrintManager : MonoBehaviour
         }
         
         GameObject NewPrint = Instantiate(PrintPrefab, PrintListParent);
-        Print       PrintScript = NewPrint.GetComponent<Print>();
+        Print      PrintScript = NewPrint.GetComponent<Print>();
 
         PrintDetails NewPrintDetails = new();
 
@@ -177,7 +177,7 @@ public class PrintManager : MonoBehaviour
         PrintScript.SetOrderData(NewPrintDetails);
         PrintScript.SetPrintNumberInUI();
 
-        Debug.Log("Total Prints = " + PrintDetailsList.Count);
+        //Debug.Log("Total Prints = " + PrintDetailsList.Count);
     }
 
 
