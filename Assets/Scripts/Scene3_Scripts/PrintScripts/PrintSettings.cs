@@ -42,6 +42,12 @@ public class PrintSettings : MonoBehaviour
 
     public void ClickedContinueButton()
     {
+        if(string.IsNullOrEmpty(Copies.text))
+        {
+            Scene3ManagerScript.MessageText.text = "Cannot leave the Copies field empty.";
+            Scene3ManagerScript.EnableMessagePanel();
+        }
+
         PageSelectionEnum   PageSelection   = (PageSelectionEnum)   PageSelectionDropDown   .value;
         SideSelectionEnum   SideSelection   = (SideSelectionEnum)   SideSelectionDropDown   .value;
         CollatedOrNotEnum   CollatedOrNot   = (CollatedOrNotEnum)   CollatedDropDown        .value;

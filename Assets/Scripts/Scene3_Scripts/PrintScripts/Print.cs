@@ -47,11 +47,11 @@ public class Print : MonoBehaviour
                                             PrintManager PrintManagerScript,
                                             Transform PrintSettingsParentTransform
                                          )
-    {       
-        this.Scene3ManagerScript            = Scene3ManagerScript;
-        this.Scene3_BackendScript           = Scene3_BackendScript;
-        this.PrintManagerScript             = PrintManagerScript;
-        this.PrintSettingsParentTransform   = PrintSettingsParentTransform;
+    {
+        this.Scene3ManagerScript = Scene3ManagerScript;
+        this.Scene3_BackendScript = Scene3_BackendScript;
+        this.PrintManagerScript = PrintManagerScript;
+        this.PrintSettingsParentTransform = PrintSettingsParentTransform;
     }
     public void SetOrderData(PrintDetails PrintData)
     {
@@ -59,7 +59,7 @@ public class Print : MonoBehaviour
     }
     public void SetPrintNumberInUI()
     {
-        PrintNumberText.text = (PrintDetailsObject.PrintNumber+1).ToString();
+        PrintNumberText.text = (PrintDetailsObject.PrintNumber + 1).ToString();
     }
     public PrintDetails GetOrderData()
     {
@@ -72,8 +72,67 @@ public class Print : MonoBehaviour
     {
         SelectPDF();
     }
+    //Which way a PDF is picked depends on the device =
+    //
+    //Computers ( Windows / Mac / Linux, and the Unity Editor ) = a normal 'Open file' window.
+    //                                                            Needs the 'UnityStandaloneFileBrowser' package, and the
+    //                                                            scripting define PRINTPAL_SFB ( Project Settings > Player ).
+    //Phones ( Android / iOS )                                 = the phone's own file picker ( NativeFilePicker ).
+    //
+    //Every way ends in PDFPicked(), so what happens after a PDF is chosen is written only once.
     public void SelectPDF()
     {
+#if (UNITY_EDITOR || UNITY_STANDALONE) && PRINTPAL_SFB
+
+        SelectPDF_Computer();
+
+#elif UNITY_ANDROID || UNITY_IOS
+
+        SelectPDF_Phone();
+
+#else
+
+        Debug.LogWarning("Picking a PDF is not set up for this platform yet.");
+
+#endif
+    }
+
+
+
+#if (UNITY_EDITOR || UNITY_STANDALONE) && PRINTPAL_SFB
+
+    private void SelectPDF_Computer()
+    {
+        //Title, start folder ( "" = the last one used ), extension, multiple files.
+        string[] Paths = SFB.StandaloneFileBrowser.OpenFilePanel("Select a PDF", "", "pdf", false);
+
+        //Closing the window without choosing gives an empty list.
+        if (Paths == null || Paths.Length == 0)
+        {
+            Debug.Log("No file selected.");
+            return;
+        }
+
+        PDFPicked(Paths[0]);
+    }
+
+#endif
+
+
+
+#if UNITY_ANDROID || UNITY_IOS
+
+    private void SelectPDF_Phone()
+    {
+        //Android wants a MIME type, iOS wants a UTI ( "com.adobe.pdf" ), so both are given.
+        string[] AllowedTypes;
+
+#if UNITY_IOS
+        AllowedTypes = new string[] { "com.adobe.pdf" };
+#else
+        AllowedTypes = new string[] { "application/pdf" };
+#endif
+
         NativeFilePicker.PickFile(
             (path) =>
             {
@@ -83,21 +142,37 @@ public class Print : MonoBehaviour
                     return;
                 }
 
-                //Debug.Log("Selected PDF:");
-                //Debug.Log(path);
-
-                PrintDetailsObject.PDFFilePath = path;
-                PrintDetailsObject.PDFName = Path.GetFileName(path);
-
-                PDFNameText.text = Path.GetFileName(path);
-
-                PDFNotAttachedPanel.SetActive(false);
-                PDFAttachedPanel.SetActive(true);
+                PDFPicked(path);
             },
-            new string[]
-            {
-            "application/pdf"
-            });
+            AllowedTypes);
+    }
+
+#endif
+
+
+
+    //Called by every way of picking a PDF, with the path of the chosen file.
+    private void PDFPicked(string path)
+    {
+        //A phone's picker can hand over any file type ( and a window on a computer can be made to ), so this is checked here.
+        if (!File.Exists(path) || !path.EndsWith(".pdf", System.StringComparison.OrdinalIgnoreCase))
+        {
+            //( Only logged. Show a message to the customer here, with whatever message panel your customer app has. )
+            Debug.LogWarning("The chosen file is not a PDF: " + path);
+
+            return;
+        }
+
+        //Debug.Log("Selected PDF:");
+        //Debug.Log(path);
+
+        PrintDetailsObject.PDFFilePath = path;
+        PrintDetailsObject.PDFName = Path.GetFileName(path);
+
+        PDFNameText.text = Path.GetFileName(path);
+
+        PDFNotAttachedPanel.SetActive(false);
+        PDFAttachedPanel.SetActive(true);
     }
 
 
@@ -155,7 +230,7 @@ public class Print : MonoBehaviour
         {
             Destroy(PrintSettingsObject);
         }
-    }  
+    }
 }
 
 

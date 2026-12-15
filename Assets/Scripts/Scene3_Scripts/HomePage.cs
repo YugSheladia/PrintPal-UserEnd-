@@ -85,6 +85,16 @@ public class HomePage : MonoBehaviour
                 {
                     //Debug.Log("Successfully built PrintDetails for every Pending + Printed order.");
 
+                    if (!Scene3_BackendScript.Does_ActiveOrdersExist())
+                    {
+                        Scene3ManagerScript.DisableInvisiblePanel();
+
+                        Scene3ManagerScript.MessageText.text = "No Active Orders exist.";
+                        Scene3ManagerScript.EnableMessagePanel();
+
+                        return;
+                    }
+
                     OrderStatusManagerScript.Create_ActiveOrdersStatus_Panels();
 
                     Scene3ManagerScript.OrdersPage();
@@ -144,7 +154,17 @@ public class HomePage : MonoBehaviour
             {
                 if (Success)
                 {
-                    Debug.Log("Successfully built PrintDetails for every Collected order.");
+                    //Debug.Log("Successfully built PrintDetails for every Collected order.");
+
+                    if(!Scene3_BackendScript.Does_OrderHistoryExist())
+                    {
+                        Scene3ManagerScript.DisableInvisiblePanel();
+
+                        Scene3ManagerScript.MessageText.text = "No Order History exists.";
+                        Scene3ManagerScript.EnableMessagePanel();
+
+                        return;
+                    }
 
                     OrderStatusManagerScript.Create_OrderHistoryStatus_Panels();
 

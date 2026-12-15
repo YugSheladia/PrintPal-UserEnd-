@@ -46,7 +46,8 @@ public class OrderStatus : MonoBehaviour
     {
         Pending,
         Completed,
-        Collected
+        Collected,
+        Failed
     }
 
     OrderStatusEnum orderStatusEnum;
@@ -97,10 +98,9 @@ public class OrderStatus : MonoBehaviour
                     RemainingTime.text = OrderSummaryObject.RemainingTime + " mins";
                 }
 
-                StatusIndicator.color = new Color32(246, 59, 57, 200);
-                OrderStatusText.color = new Color32(246, 59, 57, 200);
-                //ViewDetailsObject.color = new Color32(246, 59, 57, 200);
-                StatusBoxColor.color = new Color32(246, 59, 57, 200);
+                StatusIndicator.color = new Color32(245, 207, 73, 200);
+                OrderStatusText.color = new Color32(245, 207, 73, 200);
+                StatusBoxColor.color = new Color32(245, 207, 73, 200);
                 
                 break;
 
@@ -112,27 +112,39 @@ public class OrderStatus : MonoBehaviour
 
                 RemainingTime.text = "";
 
-                StatusIndicator.color = new Color32(245, 207, 73, 230);
-                OrderStatusText.color = new Color32(245, 207, 73, 230);
-                //ViewDetailsObject.color = new Color32(245, 207, 73, 230);
-                StatusBoxColor.color = new Color32(245, 207, 73, 230);
+                StatusIndicator.color = new Color32(171, 238, 170, 250);
+                OrderStatusText.color = new Color32(171, 238, 170, 250);
+               StatusBoxColor.color = new Color32(171, 238, 170, 250);
 
                 break;
 
             case OrderStatusEnum.Collected:
-                OrderStatusText.text = "Has been collected";
+                OrderStatusText.text = "Has been Collected";
 
                 StatusBoxText.text = "Collected";
                 StatusTimeStampText.text = "Collected at : " + OrderSummaryObject.CollectedAt.ToString();
 
                 RemainingTime.text = "";
 
-                StatusIndicator.color = new Color32(2, 141, 26, 220);
-                OrderStatusText.color = new Color32(2, 141, 26, 220);
-                //ViewDetailsObject.color = new Color32(2, 141, 26, 220);
-                StatusBoxColor.color = new Color32(2, 141, 26, 220);
+                StatusIndicator.color = new Color32(63, 120, 61, 255);
+                OrderStatusText.color = new Color32(63, 120, 61, 255);
+                StatusBoxColor.color = new Color32(63, 120, 61, 255);
 
-                break;                
+                break;
+
+            case OrderStatusEnum.Failed:
+                OrderStatusText.text = "Has failed for some reason";
+
+                StatusBoxText.text = "Failed";
+                StatusTimeStampText.text = "Failed at : " + OrderSummaryObject.CollectedAt.ToString();
+
+                RemainingTime.text = "Unqueued";
+
+                StatusIndicator.color = new Color32(130, 19, 19, 255);
+                OrderStatusText.color = new Color32(130, 19, 19, 255);
+                StatusBoxColor.color = new Color32(130, 19, 19, 255);
+
+                break;
 
             default:
                 Debug.Log("Invalid Order Status");

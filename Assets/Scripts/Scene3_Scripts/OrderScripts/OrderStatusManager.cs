@@ -65,12 +65,18 @@ public class OrderStatusManager : MonoBehaviour
     //Called by the automatic refresh, and when the user opens the page.
     public void Create_ActiveOrdersStatus_Panels()
     {
-        SyncPanels(Order => Order.Status == 0 || Order.Status == 1);
+        SyncPanels
+        (
+            Order => Order.Status == 0 || Order.Status == 1 || Order.Status == 3
+        );
     }
 
     public void Create_OrderHistoryStatus_Panels()
     {
-        SyncPanels(Order => Order.Status == 2);
+        SyncPanels
+        (
+            Order => Order.Status == 2
+        );
     }
 
 
@@ -89,10 +95,25 @@ public class OrderStatusManager : MonoBehaviour
     //And panels whose order no longer belongs on this page ( e.g. it just got Collected ) are removed.
     //Panels are kept in the same order as the downloaded orders ( newest first ).
     //==========================================================================================
-    void SyncPanels(System.Func<OrderSummary, bool> Belongs)
+
+    //SyncPanels() accepts a function as a parameter.
+    //Here, the paramter function accepts an OrderSummary object, and returns a bool.
+    void SyncPanels
+    (
+        System.Func < OrderSummary, bool > Belongs
+    )
     {
+
+        //========================================================================================================================================
+
         // Existing panels, by OrderID.
         Dictionary<int, OrderStatus> Existing = new Dictionary<int, OrderStatus>();
+
+        //Here, we are adding Panels to the Dictionary one-by-one. 
+        //As soon as we notice a duplicate Panel, i.e. if OrderStatus_ListParent has 2 Panels with the same OrderID,
+        
+        //Step 1 - Then we delete the Older Panel object.
+        //Step 2 - We assign the new Panel to the deleted Panel's key ( as both of them had the same key / OrderID ) in the dictionary.
 
         foreach (OrderStatus Panel in OrderStatusListParent.GetComponentsInChildren<OrderStatus>(true))
         {
@@ -108,6 +129,8 @@ public class OrderStatusManager : MonoBehaviour
 
             Existing[OrderID] = Panel;
         }
+        //========================================================================================================================================
+
 
 
         HashSet<int> Wanted = new HashSet<int>();
@@ -116,11 +139,16 @@ public class OrderStatusManager : MonoBehaviour
 
         foreach (OrderSummary Order in Scene3_BackendScript.ConfirmedOrders.Orders)
         {
+            //For each order, check if the order belongs.
+            //This means for ActiveOrders -> Only Pending & Printed Orders belong.
+            //For OrderHistory -> Only Collected Orders belong.
+
             if (!Belongs(Order))
             {
                 continue;
             }
 
+            //Due to the Belongs ananyomous function usage, only Orders belonging to ActiveOrders / OrderHistory will be saved in Wanted HashSet.
             Wanted.Add(Order.OrderID);
 
             OrderStatus OldPanel;
@@ -144,7 +172,6 @@ public class OrderStatusManager : MonoBehaviour
             Position++;
         }
 
-
         // Panels of orders which don't belong on this page anymore.
         foreach (KeyValuePair<int, OrderStatus> Pair in Existing)
         {
@@ -166,6 +193,7 @@ public class OrderStatusManager : MonoBehaviour
              && Old.Prints.Count == New.Prints.Count;
     }
 
+    //Destroys the older, duplicate Panel object.
     void RemovePanel(OrderStatus Panel)
     {
         //Detached first, because Destroy() only happens at the end of the frame, and the old panel must not stay in the list until then.

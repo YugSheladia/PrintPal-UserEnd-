@@ -1924,6 +1924,7 @@ public class Scene3_Backend : MonoBehaviour
             yield break;
         }
 
+
         //Notification generation function.
 
 
@@ -1946,5 +1947,37 @@ public class Scene3_Backend : MonoBehaviour
         //Only tells the user. It must not call DisableAllPanels(), that would blank whatever page the user is on because of one failed background refresh.
         Scene3ManagerScript.MessageText.text = "Something went wrong, try again later.";
         Scene3ManagerScript.EnableMessagePanel();
+    }
+
+
+
+
+
+
+
+    public bool Does_ActiveOrdersExist()
+    {
+        foreach(OrderSummary Order in ConfirmedOrders.Orders)
+        {
+            if(Order.Status == 0 || Order.Status == 1 || Order.Status == 3)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public bool Does_OrderHistoryExist()
+    {
+        foreach (OrderSummary Order in ConfirmedOrders.Orders)
+        {
+            if (Order.Status == 2)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

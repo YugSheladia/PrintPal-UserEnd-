@@ -14,6 +14,6 @@ AssetOrigin:
   serializedVersion: 1
   productId: 173238
   packageName: Native File Picker for Android & iOS
-  packageVersion: 1.4.3
+  packageVersion: 1.4.4
   assetPath: Assets/Plugins/NativeFilePicker/Android/FPCallbackHelper.cs
-  uploadId: 943984
+  uploadId: 1002500
