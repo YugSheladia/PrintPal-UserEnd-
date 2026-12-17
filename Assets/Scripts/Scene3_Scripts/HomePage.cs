@@ -23,10 +23,7 @@ public class HomePage : MonoBehaviour
 
     private void Start()
     {
-        Username.text = "Hey " + Script1.UserName;
-
-        Scene3ManagerScript.MessageText.text = "Hello " + Script1.UserName;
-        Scene3ManagerScript.EnableMessagePanel();
+        //Scene3ManagerScript.EnableMessagePanel();
 
         //Start the Automatic refreshing.
         Scene3_BackendScript.StartHomePageRefreshing();
