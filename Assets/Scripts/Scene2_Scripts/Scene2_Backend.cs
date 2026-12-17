@@ -133,7 +133,7 @@ public class Scene2_Backend : MonoBehaviour
 
         UnityWebRequest request = new UnityWebRequest
         (
-            "http://localhost:3000/phoneNumberAvailability",
+            "https://printpal-backend.onrender.com/phoneNumberAvailability",
             "POST"
         );
 
@@ -205,7 +205,7 @@ public class Scene2_Backend : MonoBehaviour
 
         UnityWebRequest request = new UnityWebRequest
         (
-            "http://localhost:3000/create-user",
+            "https://printpal-backend.onrender.com/create-user",
             "POST"
         );
 
@@ -282,7 +282,7 @@ public class Scene2_Backend : MonoBehaviour
 
         UnityWebRequest request = new UnityWebRequest
         (
-            "http://localhost:3000/userLogin",
+            "https://printpal-backend.onrender.com/userLogin",
             "POST"
         );
 
@@ -388,7 +388,7 @@ public class Scene2_Backend : MonoBehaviour
         using (UnityWebRequest request =
             UnityWebRequest.Get
             (
-                "http://localhost:3000/get-stationery-name/" + StationeryID
+                "https://printpal-backend.onrender.com/get-stationery-name/" + StationeryID
             ))
         {
             yield return request.SendWebRequest();
@@ -459,7 +459,7 @@ public class Scene2_Backend : MonoBehaviour
     {
         UnityWebRequest request = new UnityWebRequest
         (
-            "http://localhost:3000/stationeries",
+            "https://printpal-backend.onrender.com/stationeries",
             "GET"
         );
 

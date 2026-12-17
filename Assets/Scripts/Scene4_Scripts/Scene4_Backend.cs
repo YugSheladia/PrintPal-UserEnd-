@@ -88,7 +88,7 @@ public class Scene4_Backend : MonoBehaviour
 
         UnityWebRequest request = new UnityWebRequest
         (
-            "http://localhost:3000/update-user",
+            "https://printpal-backend.onrender.com/update-user",
             "POST"
         );
 
@@ -139,7 +139,7 @@ public class Scene4_Backend : MonoBehaviour
     {
         UnityWebRequest request = UnityWebRequest.Get
         (
-            "http://localhost:3000/userInfo/" + Script1.PhoneNumber
+            "https://printpal-backend.onrender.com/userInfo/" + Script1.PhoneNumber
         );
 
         yield return request.SendWebRequest();
@@ -207,7 +207,7 @@ public class Scene4_Backend : MonoBehaviour
     {
         UnityWebRequest request = new UnityWebRequest
         (
-            "http://localhost:3000/stationeries",
+            "https://printpal-backend.onrender.com/stationeries",
             "GET"
         );
 
@@ -335,7 +335,7 @@ public class Scene4_Backend : MonoBehaviour
 
         UnityWebRequest request = new UnityWebRequest
         (
-            "http://localhost:3000/update-stationeryPreference",
+            "https://printpal-backend.onrender.com/update-stationeryPreference",
             "POST"
         );
 
