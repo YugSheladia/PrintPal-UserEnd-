@@ -69,12 +69,6 @@ public class UpdateProfileInfo : MonoBehaviour
             Scene4ManagerScript.EnableMessagePanel();
         }
     }
-
-    public void ClickedPreviousPage()
-    {
-        Scene4ManagerScript.DisableAllPanels();
-        Scene4ManagerScript.EnableViewProfileInfoPanel();
-    }
     
     public void SaveProfile()
     {
@@ -99,14 +93,7 @@ public class UpdateProfileInfo : MonoBehaviour
                     Script1.UserEmail               = UpdatedUserInfoObject.Email;
                     Script1.UserName                = UpdatedUserInfoObject.Username;
 
-                    ViewProfileInfoScript.UpdateProfileInfo();
-
-                    Scene4ManagerScript.MessageText.text = "User information updated.";
-
-                    Scene4ManagerScript.DisableAllPanels();
-
-                    Scene4ManagerScript.EnableMessagePanel();
-                    Scene4ManagerScript.EnableViewProfileInfoPanel();
+                    Get_UpdatedInfo_FromServer();
                 }
                 else
                 {
@@ -116,6 +103,35 @@ public class UpdateProfileInfo : MonoBehaviour
 
                     Scene4ManagerScript.EnableMessagePanel();
                     Scene4ManagerScript.EnableUpdateProfilePanel();
+                }
+            }
+        );
+    }
+
+    private void Get_UpdatedInfo_FromServer()
+    {
+        Scene4_BackendScript.GetUserInfoFromServer
+        (
+            Success =>
+            {
+                if (Success)
+                {
+                    //Setting correct information in both ViewProfile & UpdateProfile page.
+                    SetUI();
+                    ViewProfileInfoScript.SetUI();
+
+                    Scene4ManagerScript.DisableAllPanels();
+                    Scene4ManagerScript.EnableViewProfileInfoPanel();
+
+                    Scene4ManagerScript.MessageText.text = "User information updated.";
+                    Scene4ManagerScript.EnableMessagePanel();
+                }
+                else
+                {
+                    Scene4ManagerScript.DisableAllPanels();
+
+                    Scene4ManagerScript.EnableMessagePanel();
+                    Scene4ManagerScript.EnableProfileMenuPanel();
                 }
             }
         );
@@ -200,5 +216,18 @@ public class UpdateProfileInfo : MonoBehaviour
         }
 
         return true;
+    }
+
+
+
+
+
+
+
+
+    public void ClickedPreviousPage()
+    {
+        Scene4ManagerScript.DisableAllPanels();
+        Scene4ManagerScript.EnableViewProfileInfoPanel();
     }
 }

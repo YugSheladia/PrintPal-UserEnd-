@@ -78,6 +78,7 @@ public class Print : MonoBehaviour
     //                                                            Needs the 'UnityStandaloneFileBrowser' package, and the
     //                                                            scripting define PRINTPAL_SFB ( Project Settings > Player ).
     //Phones ( Android / iOS )                                 = the phone's own file picker ( NativeFilePicker ).
+    //Web build ( WebGL )                                      = the browser's file window ( WebFilePicker ).
     //
     //Every way ends in PDFPicked(), so what happens after a PDF is chosen is written only once.
     public void SelectPDF()
@@ -89,6 +90,10 @@ public class Print : MonoBehaviour
 #elif UNITY_ANDROID || UNITY_IOS
 
         SelectPDF_Phone();
+
+#elif UNITY_WEBGL
+
+        SelectPDF_Web();
 
 #else
 
@@ -145,6 +150,31 @@ public class Print : MonoBehaviour
                 PDFPicked(path);
             },
             AllowedTypes);
+    }
+
+#endif
+
+
+
+#if UNITY_WEBGL
+
+    //The web build uses the browser's own file window ( see WebFilePicker.cs ). The PDF is saved inside the web build's
+    //file system, and its path is handed to PDFPicked() like on the other platforms.
+    private void SelectPDF_Web()
+    {
+        WebFilePicker.PickPDF
+        (
+            (path) =>
+            {
+                if (string.IsNullOrEmpty(path))
+                {
+                    Debug.Log("No file selected.");
+                    return;
+                }
+
+                PDFPicked(path);
+            }
+        );
     }
 
 #endif
